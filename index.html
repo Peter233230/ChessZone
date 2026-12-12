@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>ChessZone - Online Schach</title>
+    <title>ChessZone – Schach spielen</title>
 
     <link rel="stylesheet" href="style.css">
 </head>
@@ -14,19 +14,14 @@
 
     <header>
         <h1>♟ ChessZone</h1>
-        <p>Deine Welt des Schachs</p>
+        <p>Spiele Schach gegen den Computer oder deine Freunde!</p>
     </header>
 
     <main>
 
-        <h2>Willkommen bei ChessZone!</h2>
+        <section id="menu">
+            <h2>Spielmodus auswählen</h2>
 
-        <p>
-            Spiele Schach gegen den Computer
-            oder später gegen deine Freunde.
-        </p>
-
-        <div class="buttons">
             <button onclick="startGame('bot')">
                 🤖 Gegen Computer
             </button>
@@ -34,17 +29,22 @@
             <button onclick="startGame('friend')">
                 👥 Gegen Freunde
             </button>
-        </div>
+        </section>
 
         <section id="game">
 
-            <h2 id="gameTitle">
-                Wähle deinen Spielmodus
-            </h2>
+            <h2 id="gameTitle">ChessZone</h2>
 
-            <p id="gameInfo">
-                Dein Schachabenteuer beginnt hier!
-            </p>
+            <div id="gameInfo">
+                Wähle einen Spielmodus!
+            </div>
+
+            <button
+                id="rotateButton"
+                onclick="toggleRotation()"
+            >
+                🔄 Brett drehen: An
+            </button>
 
             <div id="chessboard"></div>
 
@@ -54,13 +54,12 @@
 
     <footer>
         <p>© 2026 ChessZone</p>
-        <p>Viel Spaß beim Schachspielen! ♟</p>
     </footer>
 
     <!-- Schach-Regeln -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
 
-    <!-- Unser eigenes Spiel -->
+    <!-- Dein JavaScript -->
     <script src="script.js"></script>
 
 </body>
