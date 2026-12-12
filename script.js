@@ -1,147 +1,138 @@
 
-// =====================================
-// CHESSZONE - DAS SCHACHSPIEL
-// =====================================
-
 let chess = null;
-let difficulty = "easy";
-let selectedSquare = null;
 let gameMode = null;
+let selectedSquare = null;
 let botThinking = false;
+let difficulty = "easy";
+let autoRotate = true;
 
 const board = document.getElementById("chessboard");
 const title = document.getElementById("gameTitle");
 const info = document.getElementById("gameInfo");
+const multiplayer = document.getElementById("multiplayer");
 
 const pieces = {
-    w: { k: "♔", q: "♕", r: "♖", b: "♗", n: "♘", p: "♙" },
-    b: { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" }
+    w: {
+        k: "♔", q: "♕", r: "♖",
+        b: "♗", n: "♘", p: "♙"
+    },
+    b: {
+        k: "♚", q: "♛", r: "♜",
+        b: "♝", n: "♞", p: "♟"
+    }
 };
 
-const values = {
-    p: 100,
-    n: 320,
-    b: 330,
-    r: 500,
-    q: 900,
-    k: 20000
-};
-
-// =====================================
-// SPIELMODUS AUSWÄHLEN
-// =====================================
-
+// SPIEL STARTEN
 function startGame(mode) {
     gameMode = mode;
-
-    if (mode === "bot") {
-        title.textContent = "🤖 Wähle deinen Gegner";
-
-        info.innerHTML = `
-            <button onclick="chooseDifficulty('easy')">
-                😊 Anfänger
-            </button>
-
-            <button onclick="chooseDifficulty('medium')">
-                🧠 Fortgeschritten
-            </button>
-
-            <button onclick="chooseDifficulty('hard')">
-                🔥 Profi
-            </button>
-        `;
-
-        board.innerHTML = "";
-    }
-
-    if (mode === "friend") {
-        title.textContent = "👥 Gegen Freunde";
-        info.textContent =
-            "Der Online-Multiplayer wird als Nächstes eingebaut.";
-
-        board.innerHTML = "";
-    }
-}
-
-// =====================================
-// SCHWIERIGKEIT AUSWÄHLEN
-// =====================================
-
-function chooseDifficulty(level) {
-    difficulty = level;
-    chess = new Chess();
+    chess = null;
     selectedSquare = null;
     botThinking = false;
 
-    const names = {
-        easy: "Anfänger",
-        medium: "Fortgeschritten",
-        hard: "Profi"
-    };
+    board.innerHTML = "";
 
-    title.textContent =
-        "🤖 Du spielst gegen: " + names[level];
+    if (multiplayer) {
+        multiplayer.style.display = "none";
+    }
+
+    const rotateButton = document.getElementById("rotateButton");
+
+    if (rotateButton) {
+        rotateButton.style.display =
+            mode === "friend" ? "inline-block" : "none";
+    }
+
+    if (mode === "bot") {
+        title.textContent = "🤖 Gegen Computer";
+
+        info.innerHTML = `
+            <button onclick="chooseDifficulty('easy')">😊 Anfänger</button>
+            <button onclick="chooseDifficulty('medium')">🧠 Fortgeschritten</button>
+            <button onclick="chooseDifficulty('hard')">🔥 Profi</button>
+        `;
+    }
+
+    if (mode === "friend") {
+        chess = new Chess();
+
+        title.textContent = "👥 Zwei Spieler – Ein Gerät";
+
+        renderBoard();
+        updateStatus();
+    }
+
+    updateRotateButton();
+}
+
+// SCHWIERIGKEIT AUSWÄHLEN
+function chooseDifficulty(level) {
+    difficulty = level;
+
+    chess = new Chess();
+    gameMode = "bot";
+    selectedSquare = null;
+    botThinking = false;
+
+    title.textContent = "🤖 Gegen Computer – " + level;
 
     renderBoard();
     updateStatus();
 }
 
-// =====================================
 // SCHACHBRETT ZEICHNEN
-// =====================================
-
 function renderBoard() {
     if (!chess) return;
 
     board.innerHTML = "";
 
+    const rotated =
+        autoRotate &&
+        gameMode === "friend" &&
+        chess.turn() === "b";
+
     const position = chess.board();
-    const legalMoves = selectedSquare
-        ? chess.moves({
-            square: selectedSquare,
-            verbose: true
-        })
-        : [];
 
     for (let row = 0; row < 8; row++) {
         for (let col = 0; col < 8; col++) {
 
-            const squareName =
-                "abcdefgh"[col] + (8 - row);
+            const actualRow = rotated ? 7 - row : row;
+            const actualCol = rotated ? 7 - col : col;
 
-            const piece = position[row][col];
+            const squareName =
+                "abcdefgh"[actualCol] + (8 - actualRow);
+
+            const piece = position[actualRow][actualCol];
 
             const square = document.createElement("div");
 
             square.className =
-                (row + col) % 2 === 0
-                    ? "square light"
-                    : "square dark";
+                "square " +
+                ((actualRow + actualCol) % 2 === 0
+                    ? "light"
+                    : "dark");
 
             if (selectedSquare === squareName) {
                 square.classList.add("selected");
             }
 
-            const possibleMove =
-                legalMoves.some(move =>
-                    move.to === squareName
-                );
+            if (selectedSquare) {
+                const moves = chess.moves({
+                    square: selectedSquare,
+                    verbose: true
+                });
 
-            if (possibleMove) {
-                square.classList.add("possible");
+                if (moves.some(move => move.to === squareName)) {
+                    square.classList.add("possible");
+                }
             }
 
             if (piece) {
-                const symbol =
+                const pieceElement = document.createElement("span");
+
+                pieceElement.className = "chess-piece";
+
+                pieceElement.textContent =
                     pieces[piece.color][piece.type];
-
-                const pieceElement =
-                    document.createElement("span");
-
-                pieceElement.className =
-                    "chess-piece " + piece.color;
-
-                pieceElement.textContent = symbol;
 
                 square.appendChild(pieceElement);
             }
@@ -153,18 +144,15 @@ function renderBoard() {
             board.appendChild(square);
         }
     }
+
+    updateRotateButton();
 }
 
-// =====================================
-// FIGURE AUSWÄHLEN UND ZIEHEN
-// =====================================
-
+// FELDER ANKLICKEN
 function handleSquareClick(square) {
-    if (!chess || chess.game_over() || botThinking) {
-        return;
-    }
+    if (!chess || chess.game_over() || botThinking) return;
 
-    if (chess.turn() !== "w") {
+    if (gameMode === "bot" && chess.turn() === "b") {
         return;
     }
 
@@ -177,16 +165,15 @@ function handleSquareClick(square) {
 
         if (move) {
             selectedSquare = null;
+
             renderBoard();
             updateStatus();
 
-            if (!chess.game_over()) {
+            if (gameMode === "bot" && !chess.game_over()) {
                 botThinking = true;
                 info.textContent = "Der Computer überlegt ...";
 
-                setTimeout(() => {
-                    makeBotMove();
-                }, 400);
+                setTimeout(makeBotMove, 500);
             }
 
             return;
@@ -195,7 +182,7 @@ function handleSquareClick(square) {
 
     const piece = chess.get(square);
 
-    if (piece && piece.color === "w") {
+    if (piece && piece.color === chess.turn()) {
         selectedSquare = square;
     } else {
         selectedSquare = null;
@@ -204,10 +191,7 @@ function handleSquareClick(square) {
     renderBoard();
 }
 
-// =====================================
-// COMPUTERZÜGE
-// =====================================
-
+// COMPUTER ZIEHT
 function makeBotMove() {
     if (!chess || chess.game_over()) {
         botThinking = false;
@@ -215,22 +199,13 @@ function makeBotMove() {
         return;
     }
 
-    let move;
+    const moves = chess.moves();
 
-    if (difficulty === "easy") {
-        const moves = chess.moves({ verbose: true });
-
-        move = moves[
+    if (moves.length > 0) {
+        const move = moves[
             Math.floor(Math.random() * moves.length)
         ];
 
-    } else {
-        const depth = difficulty === "medium" ? 2 : 3;
-
-        move = findBestMove(depth);
-    }
-
-    if (move) {
         chess.move(move);
     }
 
@@ -240,125 +215,16 @@ function makeBotMove() {
     updateStatus();
 }
 
-// =====================================
-// SCHACH-BOT: ZUGSUCHE
-// =====================================
-
-function findBestMove(depth) {
-    const moves = chess.moves({ verbose: true });
-
-    let bestMove = null;
-    let bestScore = -Infinity;
-
-    for (const move of moves) {
-        chess.move(move);
-
-        const score = -search(depth - 1, -Infinity, Infinity);
-
-        chess.undo();
-
-        if (score > bestScore) {
-            bestScore = score;
-            bestMove = move;
-        }
-    }
-
-    return bestMove;
-}
-
-function search(depth, alpha, beta) {
-    if (chess.in_checkmate()) {
-        return -100000 - depth;
-    }
-
-    if (
-        chess.in_draw() ||
-        chess.in_stalemate() ||
-        chess.in_threefold_repetition()
-    ) {
-        return 0;
-    }
-
-    if (depth <= 0) {
-        return evaluatePosition();
-    }
-
-    const moves = chess.moves({ verbose: true });
-
-    let bestScore = -Infinity;
-
-    for (const move of moves) {
-        chess.move(move);
-
-        const score = -search(
-            depth - 1,
-            -beta,
-            -alpha
-        );
-
-        chess.undo();
-
-        bestScore = Math.max(bestScore, score);
-        alpha = Math.max(alpha, score);
-
-        if (alpha >= beta) {
-            break;
-        }
-    }
-
-    return bestScore;
-}
-
-// =====================================
-// STELLUNG BEWERTEN
-// =====================================
-
-function evaluatePosition() {
-    const position = chess.board();
-
-    let score = 0;
-
-    for (let row = 0; row < 8; row++) {
-        for (let col = 0; col < 8; col++) {
-
-            const piece = position[row][col];
-
-            if (!piece) continue;
-
-            let value = values[piece.type];
-
-            // Figuren im Zentrum leicht bevorzugen
-            const center =
-                3.5 - (
-                    Math.abs(3.5 - row) +
-                    Math.abs(3.5 - col)
-                ) / 2;
-
-            if (piece.type !== "k") {
-                value += center * 5;
-            }
-
-            score += piece.color === "w"
-                ? value
-                : -value;
-        }
-    }
-
-    return chess.turn() === "w" ? score : -score;
-}
-
-// =====================================
 // SPIELSTATUS
-// =====================================
-
 function updateStatus() {
     if (!chess) return;
 
     if (chess.in_checkmate()) {
         info.textContent =
-            chess.turn() === "w"
-                ? "Schachmatt! Der Computer gewinnt."
-                : "Schachmatt! Du gewinnst! 🎉";
+            "Schachmatt! " +
+            (chess.turn() === "w"
+                ? "Schwarz gewinnt!"
+                : "Weiß gewinnt!");
 
         return;
     }
@@ -369,16 +235,34 @@ function updateStatus() {
     }
 
     if (chess.in_check()) {
-        info.textContent = "Schach! " +
-            (chess.turn() === "w"
-                ? "Du bist am Zug."
-                : "Der Computer ist am Zug.");
+        info.textContent =
+            "Schach! " +
+            (chess.turn() === "w" ? "Weiß" : "Schwarz") +
+            " ist am Zug.";
 
         return;
     }
 
     info.textContent =
-        chess.turn() === "w"
-            ? "Du bist am Zug! ♙"
-            : "Der Computer ist am Zug.";
+        (chess.turn() === "w" ? "Weiß" : "Schwarz") +
+        " ist am Zug.";
+}
+
+// AUTOMATISCHES DREHEN EIN/AUS
+function toggleRotation() {
+    autoRotate = !autoRotate;
+
+    renderBoard();
+    updateRotateButton();
+}
+
+// BUTTON TEXT AKTUALISIEREN
+function updateRotateButton() {
+    const button = document.getElementById("rotateButton");
+
+    if (!button) return;
+
+    button.textContent = autoRotate
+        ? "🔄 Brett drehen: An"
+        : "🔄 Brett drehen: Aus";
 }
