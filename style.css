@@ -1,0 +1,205 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f5f7;
+    color: #222;
+    min-height: 100vh;
+}
+
+header {
+    background: #ffffff;
+    padding: 25px;
+    text-align: center;
+    border-bottom: 1px solid #ddd;
+}
+
+header h1 {
+    font-size: 36px;
+    color: #333;
+}
+
+header p {
+    margin-top: 8px;
+    color: #777;
+}
+
+main {
+    max-width: 800px;
+    margin: 70px auto;
+    padding: 30px;
+    text-align: center;
+}
+
+main h2 {
+    font-size: 30px;
+    margin-bottom: 15px;
+}
+
+main p {
+    color: #666;
+    margin-bottom: 25px;
+}
+
+.buttons {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+button {
+    background: #333;
+    color: white;
+    border: none;
+    padding: 16px 25px;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: #555;
+    transform: translateY(-2px);
+}
+
+#game {
+    background: white;
+    margin-top: 45px;
+    padding: 35px;
+    border-radius: 15px;
+    border: 1px solid #ddd;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #888;
+}
+
+/* CHESSZONE SCHACHBRETT */
+
+#chessboard {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    width: 100%;
+    max-width: 480px;
+    aspect-ratio: 1 / 1;
+    margin: 25px auto;
+    border: 5px solid #333;
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.square {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1 / 1;
+    cursor: pointer;
+    position: relative;
+}
+
+.light {
+    background: #f0d9b5;
+}
+
+.dark {
+    background: #b58863;
+}
+
+.chess-piece {
+    font-size: clamp(24px, 7vw, 48px);
+    cursor: pointer;
+    user-select: none;
+}
+
+.selected {
+    background: #e8df65 !important;
+}
+
+.possible::after {
+    content: "";
+    width: 25%;
+    height: 25%;
+    background: #39834b;
+    border-radius: 50%;
+    position: absolute;
+    opacity: 0.65;
+}
+
+.square:has(.chess-piece).possible::after {
+    width: 90%;
+    height: 90%;
+    background: transparent;
+    border: 4px solid #39834b;
+}
+
+#game {
+    background: white;
+    margin-top: 35px;
+    padding: 25px;
+    border-radius: 15px;
+    border: 1px solid #ddd;
+}
+
+#game button {
+    margin: 7px;
+}
+
+@media (max-width: 500px) {
+    main {
+        padding: 12px;
+        margin: 25px auto;
+    }
+
+    #game {
+        padding: 10px;
+    }
+}
+
+/* Schachbrett vollständig anzeigen */
+#chessboard {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    width: 100%;
+    max-width: 420px;
+    aspect-ratio: 1 / 1;
+    margin: 20px auto;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.square {
+    min-width: 0;
+    min-height: 0;
+    aspect-ratio: 1 / 1;
+}
+
+.chess-piece {
+    font-size: clamp(18px, 6vw, 42px);
+}
+
+#game {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+main {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+@media (max-width: 500px) {
+    #chessboard {
+        max-width: 100%;
+    }
+}
